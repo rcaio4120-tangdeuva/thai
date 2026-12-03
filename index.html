@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>StructStudy – Estude estruturas com imagens</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0d9488">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+  <!-- Fundo animado -->
+  <div id="bg-layer">
+    <div id="bg-image"></div>
+    <div id="bg-overlay"></div>
+    <div id="bg-particles"></div>
+  </div>
+
+  <div id="app">
+    <!-- Tela inicial -->
+    <section id="home" class="screen active">
+      <header>
+        <h1>🧠 StructStudy</h1>
+        <p class="subtitle">Estude nomes de estruturas em imagens (estilo Anki + FSRS)</p>
+      </header>
+
+      <div class="stats-bar" id="stats-bar">
+        <div class="stat">
+          <span class="stat-value" id="stat-studied">0</span>
+          <span class="stat-label">Hoje</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value" id="stat-accuracy">—</span>
+          <span class="stat-label">Acerto</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value" id="stat-streak">0</span>
+          <span class="stat-label">Streak</span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="btn-new-deck" class="btn primary">+ Novo Baralho</button>
+        <button id="btn-import" class="btn secondary">Importar JSON</button>
+        <input type="file" id="import-file" accept=".json,application/json" hidden>
+      </div>
+      <div id="deck-list" class="deck-list"></div>
+      <footer class="footer">
+        <small>Dados salvos localmente • Funciona offline • PWA</small>
+      </footer>
+    </section>
+
+    <!-- Criar / editar baralho -->
+    <section id="deck-view" class="screen">
+      <header class="top-bar">
+        <button id="btn-back-home" class="btn ghost">← Voltar</button>
+        <h2 id="deck-title">Baralho</h2>
+        <button id="btn-export" class="btn secondary" title="Exportar JSON">⤓</button>
+      </header>
+      <div class="actions">
+        <button id="btn-add-card" class="btn secondary">+ Adicionar Card</button>
+        <button id="btn-study-due" class="btn primary">Estudar (vencidos)</button>
+        <button id="btn-study-all" class="btn secondary">Estudar todos</button>
+        <button id="btn-delete-deck" class="btn danger">Excluir</button>
+      </div>
+      <div id="card-list" class="card-list"></div>
+    </section>
+
+    <!-- Adicionar / editar card -->
+    <section id="card-edit" class="screen">
+      <header class="top-bar">
+        <button id="btn-back-deck" class="btn ghost">← Voltar</button>
+        <h2 id="card-edit-title">Novo Card</h2>
+        <button id="btn-save-card" class="btn primary">Salvar</button>
+      </header>
+      <div class="form">
+        <label>Imagem da estrutura</label>
+        <div class="image-actions">
+          <input type="file" id="image-input" accept="image/*">
+          <button id="btn-paste-image" class="btn secondary">📋 Colar imagem</button>
+        </div>
+        <div id="image-preview-container" class="image-container hidden">
+          <img id="image-preview" alt="Preview">
+          <div id="labels-overlay"></div>
+          <p class="hint">Clique na imagem para adicionar • Arraste para reposicionar • Duplo clique para editar • × para remover</p>
+        </div>
+        <label>Nomes das estruturas (um por linha ou use o clique acima)</label>
+        <textarea id="structures-text" rows="4" placeholder="Ex:&#10;Osso frontal&#10;Osso parietal&#10;Sutura coronal"></textarea>
+        <p class="hint">Os nomes dos cliques aparecem aqui também. Você pode editar a lista manualmente.</p>
+      </div>
+    </section>
+
+    <!-- Modo de estudo -->
+    <section id="study" class="screen">
+      <header class="top-bar">
+        <button id="btn-exit-study" class="btn ghost">✕ Sair</button>
+        <h2 id="study-progress">1 / 10</h2>
+        <div class="study-controls">
+          <button id="btn-toggle-mode" class="btn secondary" title="Alternar modo">✍️ Digitar</button>
+          <button id="btn-toggle-labels" class="btn secondary">👁</button>
+        </div>
+      </header>
+      <div class="study-area">
+        <div id="study-image-container" class="image-container">
+          <img id="study-image" alt="Estrutura">
+          <div id="study-labels-overlay"></div>
+          <div id="click-hint" class="click-hint hidden">Clique nas estruturas numeradas</div>
+        </div>
+        <div class="answer-area">
+          <div id="type-mode">
+            <label>Escreva os nomes das estruturas:</label>
+            <div id="answer-inputs"></div>
+          </div>
+          <div id="click-mode" class="hidden">
+            <label>Clique nas regiões corretas na imagem (ordem livre)</label>
+            <div id="click-progress" class="click-progress"></div>
+          </div>
+          <div class="study-buttons">
+            <button id="btn-check" class="btn primary">Verificar</button>
+            <button id="btn-show-answer" class="btn secondary">Mostrar resposta</button>
+          </div>
+          <div id="feedback" class="feedback hidden"></div>
+          <div class="rating-buttons hidden" id="rating-buttons">
+            <button data-rating="again" class="btn danger">De novo</button>
+            <button data-rating="hard" class="btn secondary">Difícil</button>
+            <button data-rating="good" class="btn primary">Bom</button>
+            <button data-rating="easy" class="btn success">Fácil</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal genérico -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal">
+      <h3 id="modal-title">Título</h3>
+      <div id="modal-body"></div>
+      <div class="modal-actions" id="modal-actions"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
